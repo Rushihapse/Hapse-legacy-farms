@@ -1,17 +1,21 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import process from 'node:process';
+import { defineConfig, loadEnv } from 'vite';
+import react from '@vitejs/plugin-react';
+import { createInquiryHandler } from './api/send.js';
 
-// https://vite.dev/config/
-export default defineConfig({
-  plugins: [react()],
-  server: {
-    proxy: {
-      // This redirects http://localhost:5173/api to your backend
-      '/api': {
-        target: 'http://localhost:3001', // This is where your local Node/Express server usually runs
-        changeOrigin: true,
-        secure: false,
-      },
-    },
-  },
-})
+export default defineConfig(({ mode }) => {
+  const handleInquiry = createInquiryHandler({ ...loadEnv(mode, process.cwd(), ''), ...process.env });
+  const mountInquiry = (server) => {
+    server.middlewares.use((req, res, next) => {
+      if (req.url?.split('?')[0] !== '/api/send') return next();
+      return handleInquiry(req, res);
+    });
+  };
+
+  return {
+    plugins: [
+      react(),
+      { name: 'local-inquiries', configureServer: mountInquiry, configurePreviewServer: mountInquiry },
+    ],
+  };
+});

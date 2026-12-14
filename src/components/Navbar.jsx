@@ -1,126 +1,57 @@
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Sprout, Menu, X, Globe } from 'lucide-react';
+import { useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Globe, Menu, Sprout, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { pages } from '../pages';
 
-const Navbar = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
+export default function Navbar() {
+  const { key } = useLocation();
+  const [openLocation, setOpenLocation] = useState(null);
   const { t, i18n } = useTranslation();
-
-  useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const changeLanguage = (e) => {
-    i18n.changeLanguage(e.target.value);
-  };
-
-  const navLinks = [
-    { name: t('navbar.home'), path: "/" },
-    { name: t('navbar.story'), path: "/our-story" },
-    { name: t('navbar.harvest'), path: "/our-harvest" },
-    { name: t('navbar.consultancy'), path: "/consultancy" }, 
-    { name: t('navbar.legacy'), path: "/our-legacy" },
-    { name: t('navbar.contact'), path: "/contact" },
-  ];
+  const isOpen = openLocation === key;
+  const linkClass = ({ isActive }) =>
+    'rounded px-2 py-2 hover:text-[var(--brass)] ' + (isActive ? 'text-[var(--brass)] underline underline-offset-4' : '');
 
   return (
-    <motion.nav 
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      className={`fixed w-full z-50 transition-all duration-500 ${
-        isScrolled 
-          ? 'bg-farm-darkGreen shadow-2xl py-3' 
-          : 'bg-transparent py-6' 
-      }`}
-    >
-      <div className="max-w-[1440px] mx-auto px-6 md:px-12 flex justify-between items-center">
-        
-        {/* Logo - Dynamically changes color based on scroll */}
-        <Link 
-          to="/" 
-          className={`flex items-center gap-3 text-2xl md:text-3xl font-serif font-black transition-colors duration-300 ${
-            isScrolled ? 'text-farm-gold' : 'text-farm-darkGreen'
-          }`}
-        >
-          <Sprout size={35} />
-          <span className="tracking-tighter uppercase">Hapse Legacy</span>
+    <header className="site-nav fixed inset-x-0 top-0 z-50">
+      <div className="mx-auto flex min-h-[4.5rem] max-w-[1440px] items-center justify-between gap-2 px-4 sm:px-6">
+        <Link to="/" onClick={() => setOpenLocation(null)} className="brand-name flex min-w-0 items-center gap-2 text-[1rem] leading-tight text-[var(--paper)] sm:text-2xl">
+          <Sprout className="shrink-0 text-[var(--brass)]" aria-hidden="true" /> Hapse Legacy Farms
         </Link>
-
-        {/* Desktop Nav - Bolder, slightly larger, and more space */}
-        <div className="hidden xl:flex gap-8 items-center">
-          {navLinks.map((link) => (
-            <Link 
-              key={link.path} 
-              to={link.path} 
-              className={`transition-all duration-300 text-[13px] font-bold uppercase tracking-widest hover:text-farm-gold relative group ${
-                isScrolled ? 'text-farm-sand' : 'text-farm-darkGreen'
-              }`}
-            >
-              {link.name}
-              {/* Decorative underline */}
-              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-farm-gold transition-all duration-300 group-hover:w-full"></span>
-            </Link>
+        <nav aria-label={t('common.menu')} className="hidden flex-wrap items-center gap-1 text-sm font-semibold xl:flex">
+          {pages.map(({ key, path }) => (
+            <NavLink key={key} to={path} className={linkClass}>{t('navbar.' + key)}</NavLink>
           ))}
-          
-          {/* Language Selector - Styled as a pill button */}
-          <div className={`flex items-center gap-2 px-4 py-2 rounded-full border transition-all ${
-            isScrolled 
-              ? 'border-farm-gold/30 bg-white/5 text-farm-gold' 
-              : 'border-farm-darkGreen/30 bg-farm-darkGreen/5 text-farm-darkGreen'
-          }`}>
-            <Globe size={16} />
-            <select 
-              onChange={changeLanguage} 
-              value={i18n.language}
-              className="bg-transparent outline-none cursor-pointer font-black text-xs appearance-none uppercase"
-            >
-              <option value="en" className="text-black">EN</option>
-              <option value="mr" className="text-black">मराठी</option>
+        </nav>
+        <div className="flex shrink-0 items-center gap-2">
+          <label className="flex items-center gap-1 rounded-full border border-farm-gold/50 px-2 py-1 text-sm text-[var(--brass)]">
+            <Globe size={16} aria-hidden="true" />
+            <span className="sr-only">{t('common.language')}</span>
+            <select value={i18n.resolvedLanguage || 'en'} onChange={(event) => i18n.changeLanguage(event.target.value)} className="bg-[var(--deep)] py-1">
+              <option value="en" lang="en">EN</option>
+              <option value="mr" lang="mr">मराठी</option>
             </select>
-          </div>
+          </label>
+          <button type="button" aria-label={t('common.menu')} aria-expanded={isOpen} aria-controls="mobile-menu"
+            onClick={() => setOpenLocation(isOpen ? null : key)} className="rounded p-2 text-[var(--brass)] xl:hidden">
+            {isOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+          </button>
         </div>
-
-        {/* Mobile Toggle */}
-        <button 
-          className="xl:hidden p-2 transition-colors" 
-          style={{ color: isScrolled ? '#D4AF37' : '#1B3022' }} // Farm Gold vs Dark Green
-          onClick={() => setIsOpen(!isOpen)}
-        >
-          {isOpen ? <X size={32} /> : <Menu size={32} />}
-        </button>
       </div>
-
-      {/* Mobile Menu Overlay */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div 
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="xl:hidden bg-farm-darkGreen border-t border-farm-gold/20 shadow-inner"
-          >
-            <div className="flex flex-col p-8 gap-6">
-              {navLinks.map((link) => (
-                <Link 
-                  key={link.path} 
-                  to={link.path} 
-                  onClick={() => setIsOpen(false)}
-                  className="text-farm-sand hover:text-farm-gold py-2 text-xl font-serif border-b border-white/5 tracking-wide"
-                >
-                  {link.name}
-                </Link>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.nav>
+      <nav id="mobile-menu" hidden={!isOpen} aria-label={t('common.menu')} onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          setOpenLocation(null);
+          document.querySelector('[aria-controls="mobile-menu"]')?.focus();
+        }
+      }} className="max-h-[calc(100dvh-4.5rem)] overflow-auto border-t border-white/10 px-4 py-3 xl:hidden">
+        {pages.map(({ key, path }) => (
+          <div key={key} className="border-b border-white/10">
+            <NavLink to={path} onClick={() => setOpenLocation(null)} className={(state) => 'block ' + linkClass(state)}>
+              {t('navbar.' + key)}
+            </NavLink>
+          </div>
+        ))}
+      </nav>
+    </header>
   );
-};
-
-export default Navbar;
+}

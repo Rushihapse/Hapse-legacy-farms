@@ -1,80 +1,42 @@
-import { Link } from 'react-router-dom';
-import { Sprout, MapPin, Phone, Mail, Facebook, Instagram, Twitter } from 'lucide-react';
+import { Link, NavLink } from 'react-router-dom';
+import { Sprout } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { farm } from '../farm';
+import { pages } from '../pages';
 
-const Footer = () => {
+export default function Footer() {
+  const { t } = useTranslation();
+
   return (
-    <footer className="bg-farm-darkGreen text-farm-sand pt-16 pb-8 border-t-4 border-farm-gold">
-      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
-        
-        {/* Brand Section */}
-        <div className="md:col-span-1">
-          <Link to="/" className="flex items-center gap-2 text-2xl font-serif font-bold text-farm-gold mb-4">
-            <Sprout size={28} />
-            <span>Hapse Legacy</span>
+    <footer className="on-dark border-t border-[#ffffff22] bg-[var(--deep)] pb-8 pt-12 text-[var(--paper)]">
+      <div className="wrap grid gap-10 md:grid-cols-3">
+        <div>
+          <Link to="/" className="mb-4 flex items-center gap-2 brand-name text-2xl text-[var(--brass)]">
+            <Sprout aria-hidden="true" /> Hapse Legacy Farms
           </Link>
-          <p className="text-gray-400 text-sm leading-relaxed mb-6">
-            Rooted in Tradition, Growing with Trust. Delivering pure, organically nurtured produce directly from the heart of Maharashtra.
-          </p>
-          <div className="flex gap-4 text-farm-gold">
-            <a href="#" className="hover:text-white transition-colors"><Facebook size={20} /></a>
-            <a href="#" className="hover:text-white transition-colors"><Instagram size={20} /></a>
-            <a href="#" className="hover:text-white transition-colors"><Twitter size={20} /></a>
-          </div>
+          <p className="max-w-sm text-sm leading-relaxed">{t('common.footerIntro')}</p>
         </div>
-
-        {/* Quick Links */}
         <div>
-          <h3 className="text-lg font-serif font-bold text-white mb-4">Quick Links</h3>
-          <ul className="space-y-3 text-gray-400 text-sm">
-            <li><Link to="/" className="hover:text-farm-gold transition-colors">Home</Link></li>
-            <li><Link to="/our-story" className="hover:text-farm-gold transition-colors">Our Story</Link></li>
-            <li><Link to="/our-harvest" className="hover:text-farm-gold transition-colors">Our Harvest</Link></li>
-            <li><Link to="/our-legacy" className="hover:text-farm-gold transition-colors">Our Legacy</Link></li>
+          <h2 className="mb-4 font-serif text-lg font-bold">{t('common.explore')}</h2>
+          <ul className="space-y-2 text-sm">
+            {pages.map(({ key, path }) => (
+              <li key={key}><NavLink to={path} className="hover:text-[var(--brass)]">{t('navbar.' + key)}</NavLink></li>
+            ))}
           </ul>
         </div>
-
-        {/* Contact Info */}
         <div>
-          <h3 className="text-lg font-serif font-bold text-white mb-4">Reach Out</h3>
-          <ul className="space-y-4 text-gray-400 text-sm">
-            <li className="flex items-start gap-3">
-              <MapPin size={18} className="text-farm-gold shrink-0 mt-1" />
-              <span>Hapse Farms, 9M5M+28, Tambewadi, Deolali,<br/>Maharashtra, India 410502</span>
-            </li>
-            <li className="flex items-center gap-3">
-              <Phone size={18} className="text-farm-gold shrink-0" />
-              <span>+91 9075431967</span>
-            </li>
-            <li className="flex items-center gap-3">
-              <Mail size={18} className="text-farm-gold shrink-0" />
-              <span>hapselegacyfarms@gmail.com</span>
-            </li>
-          </ul>
+          <h2 className="mb-4 font-serif text-lg font-bold">{t('common.reach')}</h2>
+          <address className="space-y-2 text-sm not-italic">
+            <p>{t('common.address')}</p>
+            <a className="block underline" href={farm.map}>{t('common.directions')}</a>
+            <a className="block underline" href={farm.phoneHref}>{farm.phone}</a>
+            <a className="block break-words underline" href={'mailto:' + farm.email}>{farm.email}</a>
+          </address>
         </div>
-
-        {/* Newsletter */}
-        <div>
-          <h3 className="text-lg font-serif font-bold text-white mb-4">Stay Connected</h3>
-          <p className="text-gray-400 text-sm mb-4">Subscribe for seasonal harvest updates and farm news.</p>
-          <form className="flex flex-col gap-3">
-            <input 
-              type="email" 
-              placeholder="Email Address" 
-              className="bg-gray-800/50 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-farm-gold transition-colors"
-            />
-            <button className="bg-farm-gold text-farm-darkGreen font-bold py-2 rounded-lg hover:bg-yellow-400 transition-colors">
-              Subscribe
-            </button>
-          </form>
-        </div>
-
       </div>
-
-      <div className="max-w-7xl mx-auto px-6 pt-8 border-t border-gray-800 text-center text-sm text-gray-500">
-        <p>&copy; {new Date().getFullYear()} Hapse Legacy Farm. All rights reserved.</p>
-      </div>
+      <p className="wrap mt-10 border-t border-white/20 pt-6 text-center text-sm">
+        &copy; {new Date().getFullYear()} Hapse Legacy Farms. {t('common.rights')}
+      </p>
     </footer>
   );
-};
-
-export default Footer;
+}

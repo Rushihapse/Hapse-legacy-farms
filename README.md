@@ -1,16 +1,29 @@
-# React + Vite
+# Hapse Legacy Farms
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React and Vite website for the farm's crops, family history and agricultural consultancy. The site supports English and Marathi.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Use Node.js 22.12 or newer.
 
-## React Compiler
+```sh
+npm ci
+npm run dev
+npm run lint
+npm run build
+npm run preview
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Vite serves the inquiry API in development and preview. Without email settings, the form returns a temporary error and visitors can use the farm's phone or email.
 
-## Expanding the ESLint configuration
+## Configure email
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Copy `.env.example` to `.env` for local use. Set `RESEND_API_KEY` to a fresh key and `INQUIRY_FROM` to an address on a verified sending domain. `INQUIRY_TO` defaults to the farm inbox. Set the same variables in the deployment environment. Revoke the previously exposed key in Resend and keep the replacement server-side.
+
+The endpoint validates submissions and sends plain-text messages with the visitor's address as Reply-To. Its in-memory rate limit is per running instance. Use a shared rate limiter at the host if you need a limit across multiple instances.
+
+## Deploy
+
+Vercel uses the checked-in Vite build and the `/api/send` function. Known browser routes rewrite to the site entry point. On another host, use equivalent SPA routing and provide a Node endpoint for `/api/send`.
+
+Before publishing, confirm the farm's postal PIN and production domain. Once the domain is known, publish an absolute-URL sitemap pointing to the six public pages. Send a test inquiry and confirm that it arrives in the farm inbox.

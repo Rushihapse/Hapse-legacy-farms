@@ -1,0 +1,12 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/our-story", "destination": "/index.html" },
+    { "source": "/our-legacy", "destination": "/index.html" },
+    { "source": "/our-harvest", "destination": "/index.html" },
+    { "source": "/gallery", "destination": "/index.html" },
+    { "source": "/contact", "destination": "/index.html" },
+    { "source": "/consultancy", "destination": "/index.html" }
+  ]
+}

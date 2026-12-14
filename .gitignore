@@ -24,3 +24,8 @@ dist-ssr
 *.sw?
 
 .vercel
+
+# Server-only environment settings
+.env
+.env.*
+!.env.example

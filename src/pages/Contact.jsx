@@ -1,269 +1,147 @@
+import PageHeading from '../components/PageHeading';
+import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react';
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { MapPin, Phone, Mail, Send, CheckCircle, ArrowRight, AlertCircle } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { farm } from '../farm';
+import { products } from '../products';
 
-const Contact = () => {
-  const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
-    message: ''
-  });
-  
-  const [status, setStatus] = useState('idle'); // idle, sending, success, error
+const blank = { firstName: '', lastName: '', email: '', message: '' };
+const inputs = [
+  { name: 'firstName', autoComplete: 'given-name', maxLength: 80, required: true },
+  { name: 'lastName', autoComplete: 'family-name', maxLength: 80 },
+  { name: 'email', autoComplete: 'email', type: 'email', maxLength: 254, required: true },
+];
+const fieldStyle = 'field-input';
+const topicKeys = {
+  general: 'inquiry.general',
+  consultancy: 'inquiry.consultancy',
+  wholesale: 'v2.wholesaleTopic',
+  visit: 'features.visit',
+};
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+export default function Contact() {
+  const { t, i18n } = useTranslation();
+  const [params, setParams] = useSearchParams();
+  const [fields, setFields] = useState(blank);
+  const [status, setStatus] = useState('idle');
+  const [sentTo, setSentTo] = useState('');
+  const crop = products.find(({ slug }) => slug === params.get('crop'));
+  const topicId = Object.hasOwn(topicKeys, params.get('topic')) ? params.get('topic') : 'general';
+  const selectedTopic = crop ? 'crop:' + crop.slug : topicId;
+  const language = i18n.resolvedLanguage || 'en';
+  const topic = crop ? t('inquiry.askCrop', { crop: crop.name[language] }) : t(topicKeys[topicId]);
+  const sending = status === 'sending';
+
+  function changeTopic(value) {
+    const next = new URLSearchParams(params);
+    next.delete('crop');
+    next.delete('topic');
+    if (value.startsWith('crop:')) next.set('crop', value.slice(5));
+    else if (value !== 'general') next.set('topic', value);
+    setParams(next, { replace: true });
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    if (sending) return;
     setStatus('sending');
-
     try {
-      // NOTE: Ensure your backend/vercel dev is running to handle this /api/send route
       const response = await fetch('/api/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...fields, topic }),
+        signal: AbortSignal.timeout(12000),
       });
-
-      if (response.ok) {
+      if (response.ok && (await response.json()).ok === true) {
+        setSentTo(fields.email);
+        setFields(blank);
         setStatus('success');
-        setFormData({ firstName: '', lastName: '', email: '', message: '' });
-      } else {
-        const errorData = await response.json().catch(() => ({}));
-        console.error("Backend Error:", errorData);
-        setStatus('error');
+        return;
       }
-    } catch (err) {
-      console.error("Network/404 Error:", err);
+      setStatus(response.status === 429 ? 'limited' : 'error');
+    } catch {
       setStatus('error');
     }
-  };
+  }
+
+  function update(event) {
+    const { name, value } = event.target;
+    setFields((previous) => ({ ...previous, [name]: value }));
+  }
 
   return (
-    <div className="pt-32 pb-20 min-h-screen bg-farm-sand transition-colors duration-500">
-      <div className="max-w-[1440px] mx-auto px-6 md:px-12">
-        
-        {/* Header Section */}
-        <div className="text-center mb-20">
-          <motion.span 
-            initial={{ opacity: 0, tracking: "0.1em" }}
-            animate={{ opacity: 1, tracking: "0.2em" }}
-            className="text-farm-gold font-bold uppercase text-xs mb-4 block"
-          >
-            Available for Consultancy & Wholesale
-          </motion.span>
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-5xl md:text-7xl font-serif font-black text-farm-darkGreen mb-6 tracking-tighter"
-          >
-            Let's <span className="text-farm-gold italic">Connect</span>
-          </motion.h1>
-          <p className="text-gray-600 max-w-2xl mx-auto text-lg leading-relaxed">
-            Reach out to the Hapse family for fresh produce inquiries, 
-            sustainable farming consultancy, or a visit to our legacy fields.
-          </p>
-        </div>
-
-        <div className="grid lg:grid-cols-2 gap-12 xl:gap-20 items-stretch">
-          
-          {/* LEFT SIDE: Interactive Info Card */}
-          <motion.div 
-            initial={{ opacity: 0, x: -30 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="bg-farm-darkGreen text-farm-sand p-10 md:p-14 rounded-[2.5rem] shadow-2xl flex flex-col justify-between relative overflow-hidden"
-          >
-            <div className="absolute top-0 right-0 w-80 h-80 bg-farm-gold/10 rounded-full -mr-40 -mt-40 blur-[80px]" />
-
-            <div className="relative z-10">
-              <h2 className="text-4xl font-serif font-bold text-farm-gold mb-12 tracking-tight">Farm Headquarters</h2>
-              
-              <div className="space-y-12">
-                <div className="flex items-start gap-6 group cursor-default">
-                  <div className="bg-white/5 p-4 rounded-2xl text-farm-gold group-hover:scale-110 group-hover:bg-farm-gold group-hover:text-farm-darkGreen transition-all duration-500 border border-white/10">
-                    <MapPin size={28} />
-                  </div>
-                  <div>
-                    <h4 className="text-lg font-bold text-white mb-2 uppercase tracking-widest text-xs opacity-60">Location</h4>
-                    <p className="text-gray-300 font-medium leading-relaxed">
-                      Hapse Farms, Tambewadi, Deolali,<br/>
-                      Maharashtra 413502, India
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-6 group cursor-default">
-                  <div className="bg-white/5 p-4 rounded-2xl text-farm-gold group-hover:scale-110 group-hover:bg-farm-gold group-hover:text-farm-darkGreen transition-all duration-500 border border-white/10">
-                    <Phone size={28} />
-                  </div>
-                  <div>
-                    <h4 className="text-lg font-bold text-white mb-2 uppercase tracking-widest text-xs opacity-60">Direct Call</h4>
-                    <p className="text-gray-300 font-medium">+91 9075431967</p>
-                    <p className="text-[10px] text-farm-gold/50 font-bold mt-1 uppercase">8:00 AM - 6:00 PM IST</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-6 group cursor-default">
-                  <div className="bg-white/5 p-4 rounded-2xl text-farm-gold group-hover:scale-110 group-hover:bg-farm-gold group-hover:text-farm-darkGreen transition-all duration-500 border border-white/10">
-                    <Mail size={28} />
-                  </div>
-                  <div>
-                    <h4 className="text-lg font-bold text-white mb-2 uppercase tracking-widest text-xs opacity-60">Inquiries</h4>
-                    <p className="text-gray-300 font-medium border-b border-farm-gold/20 inline-block hover:border-farm-gold transition-colors">
-                      hapselegacyfarms@gmail.com
-                    </p>
-                  </div>
+    <>
+      <PageHeading title={t('navbar.contact')} description={t('inquiry.intro')} />
+      <div className="wrap section-pad">
+        <div className="grid gap-6 lg:grid-cols-[0.72fr_1fr]">
+          <section className="self-start border border-[var(--line)] bg-[var(--cream)] p-5 sm:p-8">
+            <h2 className="display mb-7 text-3xl sm:text-4xl">{t('inquiry.headquarters')}</h2>
+            <address className="space-y-6 not-italic">
+              <div className="flex items-start gap-3">
+                <MapPin className="mt-1 shrink-0" size={19} aria-hidden="true" />
+                <div><p className="mb-2">{t('common.address')}</p>
+                  <a className="text-action" href={farm.map}>{t('common.directions')}<ArrowUpRight size={15} aria-hidden="true" /></a>
                 </div>
               </div>
-            </div>
-
-            <div className="mt-16 relative z-10">
-              <div className="h-px w-20 bg-farm-gold/30 mb-6" />
-              <p className="text-sm italic text-farm-sand/60 leading-relaxed font-serif max-w-sm">
-                "Rooted in tradition, growing with trust. We treat every inquiry as a seed for a new partnership."
-              </p>
-            </div>
-          </motion.div>
-
-          {/* RIGHT SIDE: The Form Container */}
-          <motion.div 
-            initial={{ opacity: 0, x: 30 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="bg-white p-8 md:p-14 rounded-[2.5rem] shadow-xl border border-gray-100 flex flex-col justify-center relative"
-          >
-            <AnimatePresence mode="wait">
-              {status === 'success' ? (
-                <motion.div 
-                  key="success"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  className="text-center"
-                >
-                  <motion.div 
-                    initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", bounce: 0.6 }}
-                    className="w-24 h-24 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-8 shadow-inner"
-                  >
-                    <CheckCircle size={54} />
-                  </motion.div>
-                  <h2 className="text-4xl font-serif font-bold text-farm-darkGreen mb-4">Message Planted!</h2>
-                  <p className="text-gray-600 text-lg mb-10 leading-relaxed">
-                    Thank you. Our family has received your inquiry. We'll sprout back a reply to <strong>{formData.email}</strong> shortly.
-                  </p>
-                  <button 
-                    onClick={() => setStatus('idle')}
-                    className="flex items-center gap-2 mx-auto text-farm-gold font-black uppercase tracking-widest text-xs hover:text-farm-darkGreen transition-all"
-                  >
-                    Send Another <ArrowRight size={16} />
+              <div className="flex items-start gap-3">
+                <Phone className="mt-1 shrink-0" size={19} aria-hidden="true" />
+                <div><a className="text-action" href={farm.phoneHref}>{farm.phone}</a><p className="mt-1 text-sm">{t('inquiry.hours')}</p></div>
+              </div>
+              <div className="flex items-start gap-3">
+                <Mail className="mt-1 shrink-0" size={19} aria-hidden="true" />
+                <a className="min-w-0 break-words font-semibold underline underline-offset-4" href={'mailto:' + farm.email}>{farm.email}</a>
+              </div>
+            </address>
+          </section>
+          <section className="min-w-0 border border-[var(--line)] bg-[#fffcf5] p-5 sm:p-8">
+            {status === 'success' ? (
+              <>
+                <div role="status">
+                  <h2 className="mb-3 font-serif text-3xl font-bold">{t('inquiry.success')}</h2>
+                  <p className="break-words">{t('inquiry.received', { email: sentTo })}</p>
+                </div>
+                <button type="button" className="mt-4 font-bold underline" onClick={() => setStatus('idle')}>
+                  {t('inquiry.another')}
+                </button>
+              </>
+            ) : (
+              <form onSubmit={submit} aria-busy={sending}>
+                <fieldset disabled={sending} className="space-y-4">
+                  <label className="block space-y-1">
+                    <span className="block font-semibold">{t('inquiry.topic')}</span>
+                    <select className={fieldStyle} value={selectedTopic} onChange={(event) => changeTopic(event.target.value)}>
+                      {Object.entries(topicKeys).map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}
+                      {products.map(({ slug, name }) => (
+                        <option key={slug} value={'crop:' + slug}>{t('inquiry.askCrop', { crop: name[language] })}</option>
+                      ))}
+                    </select>
+                  </label>
+                  {inputs.map(({ name, ...props }) => (
+                    <label key={name} className="block space-y-1">
+                      <span className="block font-semibold">{t('inquiry.' + name)}</span>
+                      <input name={name} value={fields[name]} onChange={update} className={fieldStyle} {...props} />
+                    </label>
+                  ))}
+                  <label className="block space-y-1">
+                    <span className="block font-semibold">{t('inquiry.message')}</span>
+                    <textarea required name="message" rows={5} maxLength={3000} value={fields.message}
+                      onChange={update} className={fieldStyle} />
+                  </label>
+                  <button type="submit" className="farm-button button-forest disabled:opacity-60">
+                    {t(sending ? 'inquiry.sending' : 'inquiry.submit')}
                   </button>
-                </motion.div>
-              ) : (
-                <form key="form" onSubmit={handleSubmit} className="space-y-6">
-                  <div className="grid md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <label className="text-[10px] font-black uppercase tracking-widest text-farm-darkGreen/40 ml-1">First Name</label>
-                      <input 
-                        required 
-                        type="text" 
-                        value={formData.firstName}
-                        onChange={(e) => setFormData({...formData, firstName: e.target.value})}
-                        className="w-full bg-gray-50 border-b-2 border-transparent px-4 py-4 focus:border-farm-gold focus:bg-white outline-none transition-all font-semibold rounded-t-xl" 
-                        placeholder="John" 
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-[10px] font-black uppercase tracking-widest text-farm-darkGreen/40 ml-1">Last Name</label>
-                      <input 
-                        required 
-                        type="text" 
-                        value={formData.lastName}
-                        onChange={(e) => setFormData({...formData, lastName: e.target.value})}
-                        className="w-full bg-gray-50 border-b-2 border-transparent px-4 py-4 focus:border-farm-gold focus:bg-white outline-none transition-all font-semibold rounded-t-xl" 
-                        placeholder="Doe" 
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase tracking-widest text-farm-darkGreen/40 ml-1">Email Address</label>
-                    <input 
-                      required 
-                      type="email" 
-                      value={formData.email}
-                      onChange={(e) => setFormData({...formData, email: e.target.value})}
-                      className="w-full bg-gray-50 border-b-2 border-transparent px-4 py-4 focus:border-farm-gold focus:bg-white outline-none transition-all font-semibold rounded-t-xl" 
-                      placeholder="john@example.com" 
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase tracking-widest text-farm-darkGreen/40 ml-1">Message</label>
-                    <textarea 
-                      required 
-                      rows="4" 
-                      value={formData.message}
-                      onChange={(e) => setFormData({...formData, message: e.target.value})}
-                      className="w-full bg-gray-50 border-b-2 border-transparent px-4 py-4 focus:border-farm-gold focus:bg-white outline-none transition-all font-semibold resize-none rounded-t-xl" 
-                      placeholder="How can we help your harvest?"
-                    ></textarea>
-                  </div>
-
-                  <button 
-                    disabled={status === 'sending'}
-                    type="submit" 
-                    className={`w-full group py-5 rounded-2xl font-black uppercase tracking-[0.2em] text-xs flex items-center justify-center gap-3 transition-all duration-500 shadow-xl ${
-                      status === 'sending' 
-                        ? 'bg-gray-200 text-gray-400 cursor-wait' 
-                        : 'bg-farm-gold text-farm-darkGreen hover:bg-farm-darkGreen hover:text-farm-gold active:scale-[0.98]'
-                    }`}
-                  >
-                    {status === 'sending' ? 'Transmitting...' : (
-                      <>
-                        Send Message <Send size={16} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                      </>
-                    )}
-                  </button>
-                  
-                  {status === 'error' && (
-                    <motion.div 
-                      initial={{ opacity: 0, y: 5 }} 
-                      animate={{ opacity: 1, y: 0 }} 
-                      className="flex items-center gap-2 bg-red-50 p-4 rounded-xl border border-red-100 mt-4"
-                    >
-                      <AlertCircle size={18} className="text-red-500 shrink-0" />
-                      <p className="text-red-600 text-[11px] font-bold leading-tight">
-                        SYSTEM ERROR: Could not reach the mail server. Ensure your backend is running and the /api/send route is active.
-                      </p>
-                    </motion.div>
-                  )}
-                </form>
-              )}
-            </AnimatePresence>
-          </motion.div>
-
+                </fieldset>
+                {(status === 'error' || status === 'limited') && (
+                  <p role="alert" className="mt-4 text-red-800">{t('inquiry.' + status)}</p>
+                )}
+              </form>
+            )}
+          </section>
         </div>
-
-        {/* Map Section */}
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.98 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          className="mt-24 w-full h-[550px] rounded-[3.5rem] overflow-hidden shadow-2xl border-[12px] border-white relative group"
-        >
-          <iframe 
-            src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d1763.5971094273737!2d75.68493793128032!3d18.360180325151592!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bc4fd000874cbbf%3A0xe5fa5fbf218b9a5!2sHapse%20Farms!5e1!3m2!1sen!2sin!4v1775064861037!5m2!1sen!2sin" 
-            width="100%" 
-            height="100%" 
-            style={{ border: 0 }} 
-            allowFullScreen="" 
-            loading="lazy" 
-            className="grayscale group-hover:grayscale-0 transition-all duration-1000 scale-105 group-hover:scale-100"
-            title="Hapse Legacy Farm Location"
-          ></iframe>
-          <div className="absolute inset-0 pointer-events-none border-[1px] border-farm-darkGreen/10 rounded-[2.8rem]" />
-        </motion.div>
+        <iframe src={farm.mapEmbed} title={t('inquiry.map')} loading="lazy" referrerPolicy="no-referrer"
+          className="mt-8 block h-80 w-full border border-[var(--line)]" />
       </div>
-    </div>
+    </>
   );
-};
-
-export default Contact;
+}

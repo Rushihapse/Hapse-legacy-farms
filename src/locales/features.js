@@ -1,4 +1,7 @@
 export const en = {
+  varieties: 'Crop varieties documented in Maharashtra',
+  varietyGuide: 'Read the variety guide',
+  varietyAvailability: 'These are researched examples. Ask the farm which variety is in the current lot.',
   search: 'Search crops',
   searchHint: 'Try wheat, jowar, or onion',
   category: 'Crop type',
@@ -23,6 +26,9 @@ export const en = {
 };
 
 export const mr = {
+  varieties: 'महाराष्ट्रात नोंद असलेली वाणं',
+  varietyGuide: 'वाणांची सविस्तर माहिती पाहा',
+  varietyAvailability: 'ही वाणं कृषी संदर्भांमधली उदाहरणं आहेत. सध्या आमच्या शेतातला माल कोणत्या वाणाचा आहे, ते चौकशी करून ठरवा.',
   search: 'पीक शोधा',
   searchHint: 'उदा. गहू, ज्वारी किंवा कांदा',
   category: 'पिकाचा प्रकार',

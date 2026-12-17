@@ -3,9 +3,10 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Globe, Menu, Sprout, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { pages } from '../pages';
+import { localizedPath } from '../seo';
 
 export default function Navbar() {
-  const { key } = useLocation();
+  const { key, pathname, search, hash } = useLocation();
   const [openLocation, setOpenLocation] = useState(null);
   const { t, i18n } = useTranslation();
   const isOpen = openLocation === key;
@@ -27,7 +28,7 @@ export default function Navbar() {
           <label className="flex items-center gap-1 rounded-full border border-farm-gold/50 px-2 py-1 text-sm text-[var(--brass)]">
             <Globe size={16} aria-hidden="true" />
             <span className="sr-only">{t('common.language')}</span>
-            <select value={i18n.resolvedLanguage || 'en'} onChange={(event) => i18n.changeLanguage(event.target.value)} className="bg-[var(--deep)] py-1">
+            <select value={i18n.resolvedLanguage || 'en'} onChange={(event) => window.location.assign(localizedPath(pathname, event.target.value) + search + hash)} className="bg-[var(--deep)] py-1">
               <option value="en" lang="en">EN</option>
               <option value="mr" lang="mr">मराठी</option>
             </select>

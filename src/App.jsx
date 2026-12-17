@@ -6,7 +6,8 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import FieldCursor from './components/FieldCursor';
 import Home from './pages/Home';
-import { pages } from './pages';
+import { sitePages } from './pages';
+import { languageFromPath, pageMetadata, productionOrigin } from './seo';
 
 const OurStory = lazy(() => import('./pages/ourstory'));
 const OurLegacy = lazy(() => import('./pages/OurLegacy'));
@@ -14,22 +15,40 @@ const OurHarvest = lazy(() => import('./pages/OurHarvest'));
 const Contact = lazy(() => import('./pages/Contact'));
 const Consultancy = lazy(() => import('./pages/Consultancy'));
 const Gallery = lazy(() => import('./pages/Gallery'));
-const components = { gallery: Gallery, home: Home, story: OurStory, legacy: OurLegacy, harvest: OurHarvest, contact: Contact, consultancy: Consultancy };
+const RegionalGuide = lazy(() => import('./pages/RegionalGuide'));
+const CropGuide = lazy(() => import('./pages/CropGuide'));
+const components = { crop: CropGuide, regions: RegionalGuide, gallery: Gallery, home: Home, story: OurStory, legacy: OurLegacy, harvest: OurHarvest, contact: Contact, consultancy: Consultancy };
 
 function PageMetadata() {
   const { pathname } = useLocation();
   const { t, i18n } = useTranslation();
-  const page = pages.find(({ path }) => matchPath(path, pathname));
-  const title = page?.key === 'home' ? 'Hapse Legacy Farms'
-    : (page ? t('navbar.' + page.key) : t('common.notFound')) + ' | Hapse Legacy Farms';
-  const description = page ? t('meta.' + page.key) : t('common.notFound');
+  const page = sitePages.find(({ path }) => matchPath(path, pathname));
+  const language = i18n.resolvedLanguage === 'en' ? 'en' : 'mr';
+  const origin = productionOrigin(import.meta.env.VITE_SITE_URL || import.meta.env.VITE_VERCEL_PROJECT_PRODUCTION_URL ||
+    (typeof document !== 'undefined' ? document.querySelector('meta[name="site-origin"]')?.content : ''));
+  const { title, description, canonical, alternates: { mr, en }, robots } = pageMetadata(page, language, t, origin);
 
   useEffect(() => {
     document.title = title;
-    document.documentElement.lang = i18n.resolvedLanguage || 'en';
-    document.querySelector('meta[name="description"]')?.setAttribute('content', description);
-    document.querySelector('meta[name="robots"]')?.setAttribute('content', page ? 'index,follow' : 'noindex');
-  }, [title, description, i18n.resolvedLanguage, page]);
+    document.documentElement.lang = language;
+    for (const [selector, content] of [
+      ['meta[name="description"]', description], ['meta[name="robots"]', robots],
+      ['meta[property="og:title"]', title], ['meta[property="og:description"]', description],
+      ['meta[property="og:url"]', canonical], ['meta[property="og:locale"]', language === 'en' ? 'en_IN' : 'mr_IN'],
+      ['meta[name="twitter:title"]', title], ['meta[name="twitter:description"]', description],
+    ]) document.querySelector(selector)?.setAttribute('content', content || '');
+    document.head.querySelectorAll('link[data-site-language]').forEach((link) => link.remove());
+    if (canonical) {
+      for (const [lang, href] of Object.entries({ canonical, mr, en, 'x-default': mr })) {
+        const link = document.createElement('link');
+        link.dataset.siteLanguage = '';
+        link.rel = lang === 'canonical' ? 'canonical' : 'alternate';
+        if (lang !== 'canonical') link.hreflang = lang;
+        link.href = href;
+        document.head.append(link);
+      }
+    }
+  }, [title, description, canonical, language, robots, mr, en]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -47,9 +66,9 @@ function SiteRoutes() {
       <div key={pathname} className="route-stage">
         <div className="route-content">
           <Routes>
-            {pages.map(({ key, path }) => {
+            {sitePages.map(({ key, path, crop }) => {
               const Page = components[key];
-              return <Route key={key} path={path} element={<Page />} />;
+              return <Route key={path} path={path} element={<Page crop={crop} />} />;
             })}
             <Route path="*" element={
               <section className="wrap pb-24 pt-36">
@@ -64,10 +83,9 @@ function SiteRoutes() {
   );
 }
 
-export default function App() {
+export function Site() {
   const { t } = useTranslation();
   return (
-    <BrowserRouter>
       <MotionConfig reducedMotion="user">
         <PageMetadata />
         <div className="flex min-h-screen flex-col bg-[var(--paper)] text-[var(--ink)]">
@@ -82,6 +100,10 @@ export default function App() {
           <FieldCursor />
         </div>
       </MotionConfig>
-    </BrowserRouter>
   );
+}
+
+export default function App() {
+  const basename = languageFromPath(window.location.pathname) === 'en' ? '/en' : '/';
+  return <BrowserRouter basename={basename}><Site /></BrowserRouter>;
 }

@@ -24,6 +24,8 @@ The endpoint validates submissions and sends plain-text messages with the visito
 
 ## Deploy
 
-Vercel uses the checked-in Vite build and the `/api/send` function. Known browser routes rewrite to the site entry point. On another host, use equivalent SPA routing and provide a Node endpoint for `/api/send`.
+Vercel serves the generated HTML pages with clean URLs and the inquiry function at /api/send. Run npm run build to generate both language versions. Marathi uses the root routes, and English uses /en.
 
-Before publishing, confirm the farm's postal PIN and production domain. Once the domain is known, publish an absolute-URL sitemap pointing to the six public pages. Send a test inquiry and confirm that it arrives in the farm inbox.
+Set VITE_SITE_URL to the site's public origin, including https://. The build uses the Vercel production domain when that variable is absent and Vercel supplies its production-domain environment variable. With a public origin, the build writes canonical links, English and Marathi alternate links, social metadata, and sitemap.xml. Submit the production sitemap in Google Search Console after deployment.
+
+The regional inquiries page is at /produce-inquiries and /en/produce-inquiries. It covers inquiries from Solapur, Dharashiv (Osmanabad), Latur, and nearby towns. Check availability, price, pickup, or transport with the farm before confirming an order. Check that a test inquiry reaches the farm inbox before relying on the live form.

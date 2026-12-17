@@ -83,7 +83,7 @@ export default function Home() {
             <h3 className="display section-title">{cropName}</h3>
             <p className="lede mt-4">{selectedCrop.description[language]}</p>
             <div className="mt-6 flex flex-wrap items-center gap-4">
-              <Link to={'/our-harvest?q=' + encodeURIComponent(cropName)} className="text-action">{t('features.cropDetails', { crop: cropName })}</Link>
+              <Link to={'/our-harvest/' + selectedCrop.slug} className="text-action">{t('features.cropDetails', { crop: cropName })}</Link>
               <Link to={'/contact?crop=' + selectedCrop.slug} className="farm-button button-forest">
                 {t('inquiry.askCrop', { crop: cropName })}<ArrowUpRight size={17} aria-hidden="true" />
               </Link>

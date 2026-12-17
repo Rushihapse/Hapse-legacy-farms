@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { farm } from '../farm';
 import { products } from '../products';
+import { regions } from '../regions';
 
 const blank = { firstName: '', lastName: '', email: '', message: '' };
 const inputs = [
@@ -30,6 +31,7 @@ export default function Contact() {
   const topicId = Object.hasOwn(topicKeys, params.get('topic')) ? params.get('topic') : 'general';
   const selectedTopic = crop ? 'crop:' + crop.slug : topicId;
   const language = i18n.resolvedLanguage || 'en';
+  const region = regions.find(({ slug }) => slug === params.get('area'));
   const topic = crop ? t('inquiry.askCrop', { crop: crop.name[language] }) : t(topicKeys[topicId]);
   const sending = status === 'sending';
 
@@ -50,7 +52,7 @@ export default function Contact() {
       const response = await fetch('/api/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...fields, topic }),
+        body: JSON.stringify({ ...fields, topic: region ? topic + ' · ' + region[language] : topic }),
         signal: AbortSignal.timeout(12000),
       });
       if (response.ok && (await response.json()).ok === true) {
@@ -107,6 +109,7 @@ export default function Contact() {
               </>
             ) : (
               <form onSubmit={submit} aria-busy={sending}>
+                {region && <p className="mb-4 text-sm">{region[language]}</p>}
                 <fieldset disabled={sending} className="space-y-4">
                   <label className="block space-y-1">
                     <span className="block font-semibold">{t('inquiry.topic')}</span>

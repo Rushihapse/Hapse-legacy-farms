@@ -2,8 +2,11 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { products } from '../products';
+import { varietyGuides } from '../cropVarieties';
 import PageHeading from '../components/PageHeading';
 import CropCard from '../components/CropCard';
+
+const normalize = (value) => value.normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}]+/gu, '');
 
 const categories = ['all', 'grains', 'legumes', 'vegetables', 'sugar'];
 
@@ -13,10 +16,12 @@ export default function OurHarvest() {
   const language = i18n.resolvedLanguage || 'en';
   const query = params.get('q') ?? '';
   const category = categories.includes(params.get('category')) ? params.get('category') : 'all';
-  const term = query.trim().normalize('NFKC').toLocaleLowerCase();
+  const term = normalize(query);
   const visible = products.filter(({ category: group, name, slug }) =>
     (category === 'all' || group === category) &&
-    [name.en, name.mr, slug].some((value) => value.normalize('NFKC').toLocaleLowerCase().includes(term)));
+    [name.en, name.mr, slug, ...varietyGuides[slug].aliases,
+      ...varietyGuides[slug].groups.flatMap(({ names }) => Object.values(names))]
+      .some((value) => normalize(value).includes(term)));
 
   function updateFilter(key, value) {
     const next = new URLSearchParams(params);
@@ -58,6 +63,7 @@ export default function OurHarvest() {
           </div>
         ) : <p className="border border-[var(--line)] p-6">{t('features.empty')}</p>}
         <Link to="/contact?topic=wholesale" className="farm-button button-forest mt-9">{t('v2.wholesale')}<ArrowRight size={17} aria-hidden="true" /></Link>
+        <Link to="/produce-inquiries" className="text-action ml-0 mt-5 sm:ml-5">{t('navbar.regions')}</Link>
       </section>
     </>
   );

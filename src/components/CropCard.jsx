@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import CropVarieties from './CropVarieties';
 
 export default function CropCard({ crop, language, t, showDetails = false }) {
   const { slug, image, name, description, season, uses, buying, source } = crop;
@@ -20,8 +21,13 @@ export default function CropCard({ crop, language, t, showDetails = false }) {
               <div><dt className="font-semibold">{t('features.buying')}</dt><dd>{buying[language]}</dd></div>
             </dl>
             <a className="text-action mt-3" href={source}>{t('features.source')}</a>
+            <div className="mt-5">
+              <h4 className="mb-2 text-base font-semibold">{t('features.varieties')}</h4>
+              <CropVarieties slug={slug} language={language} t={t} />
+            </div>
           </details>
         )}
+        {showDetails && <Link to={'/our-harvest/' + slug} className="text-action mb-4 text-sm">{t('features.varietyGuide')}</Link>}
         <Link to={'/contact?crop=' + slug} className="text-action mt-auto text-sm">
           {t('inquiry.askCrop', { crop: name[language] })}<ArrowUpRight aria-hidden="true" size={16} />
         </Link>

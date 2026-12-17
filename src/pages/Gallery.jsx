@@ -33,7 +33,7 @@ export default function Gallery() {
 
   return (
     <>
-      <PageHeading title={t('navbar.gallery')} description={t('meta.gallery')} />
+      <PageHeading title={t('navbar.gallery')} description={t('meta.gallery')} image="/farm-poster.webp" />
       <section className="wrap section-pad">
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {photos.map((item, index) => (

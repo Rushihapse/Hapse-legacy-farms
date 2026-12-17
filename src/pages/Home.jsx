@@ -1,18 +1,23 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, MapPin, Pause, Play } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, MapPin, Pause, Play, Sprout, Tractor, Images } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { products } from '../products';
 import { farm } from '../farm';
-import CropCard from '../components/CropCard';
 import Reveal from '../components/Reveal';
 
-const featured = products.filter(({ slug }) => ['sugarcane', 'jowar', 'onion'].includes(slug));
+const paths = [
+  { to: '/our-story', label: 'navbar.story', description: 'storyPage.intro', icon: <Sprout size={23} aria-hidden="true" /> },
+  { to: '/consultancy', label: 'navbar.consultancy', description: 'v2.adviceIntro', icon: <Tractor size={23} aria-hidden="true" /> },
+  { to: '/gallery', label: 'navbar.gallery', description: 'meta.gallery', icon: <Images size={23} aria-hidden="true" /> },
+];
 
 export default function Home() {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage || 'en';
   const video = useRef(null);
+  const [selectedCrop, setSelectedCrop] = useState(products[0]);
+  const cropName = selectedCrop.name[language];
   const [playing, setPlaying] = useState(false);
   const [videoError, setVideoError] = useState(false);
 
@@ -31,81 +36,78 @@ export default function Home() {
 
   return (
     <>
-      <section className="hero on-dark">
-        <video ref={video} className="hero-media" loop muted playsInline preload="none" poster="/farm-poster.webp"
-          onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => {
-            setPlaying(false);
-            setVideoError(true);
-          }} aria-hidden="true">
-          <source src="/farm-hero.mp4" type="video/mp4" />
-        </video>
-        <div className="hero-shade" aria-hidden="true" />
-        <div className="wrap">
-          <Reveal immediate>
-            <p className="eyebrow mb-5 flex items-center gap-2 text-[var(--brass)]"><MapPin size={15} aria-hidden="true" />{t('v2.location')}</p>
-            <h1 className="display hero-title">{t('v2.heroFirst')} <span className="block text-[var(--brass)]">{t('v2.heroSecond')}</span></h1>
-          </Reveal>
-          <Reveal immediate delay={0.1}>
-            <p className="lede mb-7 mt-5">{t('v2.heroIntro')}</p>
-            <div className="flex flex-wrap gap-3">
-              <Link to="/our-harvest" className="farm-button button-brass">{t('home.btn')}<ArrowRight size={17} aria-hidden="true" /></Link>
+      <section className="home-masthead on-dark">
+        <div className="wrap masthead-grid">
+          <Reveal immediate className="masthead-copy">
+            <p className="masthead-location"><MapPin size={15} aria-hidden="true" />{t('v2.location')}</p>
+            <h1 className="display masthead-title">{t('v2.heroFirst')} <span>{t('v2.heroSecond')}</span></h1>
+            <p className="lede mt-5">{t('v2.heroIntro')}</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link to="/our-harvest" className="farm-button masthead-primary">{t('home.btn')}<ArrowRight size={17} aria-hidden="true" /></Link>
               <Link to="/contact?topic=wholesale" className="farm-button button-ghost">{t('v2.wholesale')}</Link>
             </div>
           </Reveal>
-        </div>
-        <div className="hero-play">
-          <button type="button" className="farm-button button-ghost" onClick={toggleFilm}>
-            {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-            {t(playing ? 'common.pause' : 'common.play')}
-          </button>
-          {videoError && <p role="status" className="mt-1 text-xs">{t('v2.videoError')}</p>}
+          <div className="masthead-media">
+            <video ref={video} loop muted playsInline preload="none" poster="/farm-poster.webp"
+              onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => {
+                setPlaying(false);
+                setVideoError(true);
+              }} aria-hidden="true">
+              <source src="/farm-hero.mp4" type="video/mp4" />
+            </video>
+            <div className="masthead-film">
+              <button type="button" className="farm-button" onClick={toggleFilm}>
+                {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+                {t(playing ? 'common.pause' : 'common.play')}
+              </button>
+              {videoError && <p role="status" className="mt-1 text-xs">{t('v2.videoError')}</p>}
+            </div>
+          </div>
         </div>
       </section>
 
       <section className="wrap section-pad" aria-labelledby="featured-title">
-        <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-5">
-          <div>
-            <h2 id="featured-title" className="display section-title">{t('v2.harvestTitle')}</h2>
-            <p className="lede mt-4">{t('cropPage.intro')}</p>
-          </div>
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-5">
+          <h2 id="featured-title" className="display section-title">{t('v2.harvestTitle')}</h2>
           <Link to="/our-harvest" className="text-action">{t('v2.allCrops')}<ArrowRight size={18} aria-hidden="true" /></Link>
-        </Reveal>
-        <div className="grid gap-4 sm:grid-cols-3 sm:gap-5">
-          {featured.map((crop, index) => (
-            <Reveal key={crop.slug} delay={index * 0.055}><CropCard crop={crop} t={t} language={language} /></Reveal>
+        </div>
+        <div className="crop-picker" role="group" aria-labelledby="featured-title">
+          {products.map((crop) => (
+            <button key={crop.slug} type="button" aria-pressed={crop.slug === selectedCrop.slug}
+              onClick={() => setSelectedCrop(crop)}>{crop.name[language]}</button>
           ))}
         </div>
-      </section>
-
-      <section className="bg-[var(--cream)]">
-        <div className="wrap section-pad grid items-center gap-9 md:grid-cols-[1fr_0.9fr] md:gap-16">
-          <Reveal className="grid grid-cols-[1fr_0.72fr] items-end gap-3">
-            <img className="image-fit aspect-[4/5]" src="/sunilkumar.webp" alt={t('people.sunil')} loading="lazy" />
-            <img className="image-fit aspect-[3/4]" src="/anilkumar.webp" alt={t('people.anil')} loading="lazy" />
-          </Reveal>
-          <Reveal>
-            <h2 className="display section-title">{t('v2.familyTitle')}</h2>
-            <p className="lede my-6">{t('storyPage.intro')}</p>
-            <div className="flex flex-wrap gap-x-6 gap-y-4">
-              <Link to="/our-story" className="text-action">{t('navbar.story')}<ArrowUpRight size={17} aria-hidden="true" /></Link>
-              <Link to="/our-legacy" className="text-action">{t('navbar.legacy')}<ArrowUpRight size={17} aria-hidden="true" /></Link>
-              <Link to="/gallery" className="text-action">{t('navbar.gallery')}<ArrowUpRight size={17} aria-hidden="true" /></Link>
+        <div className="crop-spotlight" aria-live="polite">
+          <img key={selectedCrop.slug} className="spotlight-image" src={selectedCrop.image} alt={cropName} loading="lazy" />
+          <div className="spotlight-info">
+            <h3 className="display section-title">{cropName}</h3>
+            <p className="lede mt-4">{selectedCrop.description[language]}</p>
+            <div className="mt-6 flex flex-wrap items-center gap-4">
+              <Link to={'/our-harvest?q=' + encodeURIComponent(cropName)} className="text-action">{t('features.cropDetails', { crop: cropName })}</Link>
+              <Link to={'/contact?crop=' + selectedCrop.slug} className="farm-button button-forest">
+                {t('inquiry.askCrop', { crop: cropName })}<ArrowUpRight size={17} aria-hidden="true" />
+              </Link>
             </div>
-          </Reveal>
+          </div>
         </div>
       </section>
 
-      <section className="on-dark bg-[var(--forest)] text-[var(--paper)]">
-        <Reveal className="wrap section-pad grid gap-8 md:grid-cols-[1fr_0.72fr] md:items-end">
-          <div>
-            <h2 className="display section-title">{t('v2.adviceTitle')}</h2>
-            <p className="lede mt-5">{t('v2.adviceIntro')}</p>
+      <section className="home-paths" aria-labelledby="farm-paths-title">
+        <div className="wrap section-pad">
+          <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+            <h2 id="farm-paths-title" className="display section-title">{t('common.explore')}</h2>
+            <Link to="/our-legacy" className="text-action">{t('navbar.legacy')}<ArrowUpRight size={17} aria-hidden="true" /></Link>
           </div>
-          <div className="flex flex-wrap items-center gap-5 md:justify-end">
-            <Link to="/consultancy" className="text-action">{t('navbar.consultancy')}<ArrowUpRight size={17} aria-hidden="true" /></Link>
-            <Link to="/contact?topic=consultancy" className="farm-button button-brass">{t('v2.book')}<ArrowRight size={17} aria-hidden="true" /></Link>
+          <div className="path-grid">
+            {paths.map(({ to, label, description, icon }) => (
+              <Link key={to} to={to} className="path-tile">
+                <span className="path-icons">{icon}<ArrowUpRight size={19} aria-hidden="true" /></span>
+                <h3 className="display">{t(label)}</h3>
+                <p>{t(description)}</p>
+              </Link>
+            ))}
           </div>
-        </Reveal>
+        </div>
       </section>
 
       <section className="wrap section-pad">

@@ -27,11 +27,11 @@ export default function OurHarvest() {
 
   return (
     <>
-      <PageHeading title={t('navbar.harvest')} description={t('cropPage.intro')} />
+      <PageHeading title={t('navbar.harvest')} description={t('cropPage.intro')} image="/jowar.webp" />
       <section className="wrap section-pad">
         <h2 className="sr-only">{t('v2.allCrops')}</h2>
         <p className="mb-6 max-w-3xl text-sm leading-relaxed text-[var(--muted)]">{t('features.availability')}</p>
-        <div className="mb-8 grid gap-4 border border-[var(--line)] bg-[#fffcf5] p-4 sm:grid-cols-[1fr_minmax(12rem,.35fr)] sm:p-6">
+        <div className="catalog-controls">
           <label className="block min-w-0">
             <span className="mb-2 block font-semibold">{t('features.search')}</span>
             <span className="relative block">
@@ -40,19 +40,20 @@ export default function OurHarvest() {
                 placeholder={t('features.searchHint')} onChange={(event) => updateFilter('q', event.target.value)} />
             </span>
           </label>
-          <label className="block min-w-0">
-            <span className="mb-2 block font-semibold">{t('features.category')}</span>
-            <select value={category} className="field-input" onChange={(event) => updateFilter('category', event.target.value)}>
-              {categories.map((item) => <option key={item} value={item}>{t('features.groups.' + item)}</option>)}
-            </select>
-          </label>
+          <div className="crop-picker" role="group" aria-label={t('features.category')}>
+            {categories.map((item) => (
+              <button type="button" key={item} aria-pressed={category === item} onClick={() => updateFilter('category', item)}>
+                {t('features.groups.' + item)}
+              </button>
+            ))}
+          </div>
         </div>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <p role="status" className="text-sm text-[var(--muted)]">{t('features.results', { count: visible.length })}</p>
           {(query || category !== 'all') && <button type="button" className="text-action text-sm" onClick={() => setParams({})}>{t('features.clear')}</button>}
         </div>
         {visible.length ? (
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid items-start gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {visible.map((crop) => <CropCard key={crop.slug} crop={crop} t={t} language={language} showDetails />)}
           </div>
         ) : <p className="border border-[var(--line)] p-6">{t('features.empty')}</p>}
